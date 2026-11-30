@@ -10,6 +10,7 @@ app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
 
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
+app.get("/api/ip", (req, res) => res.json({ ip: req.ip, xff: req.headers["x-forwarded-for"] })); // TEMPORAIRE
 app.use("/api/v1", require("./routes"));
 app.use(require("./middlewares/errorHandler"));
 
