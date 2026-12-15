@@ -8,6 +8,7 @@
     "start": "node src/server.js",
     "seed": "node src/seed.js",
     "migrer:portefeuilles": "node src/migrations/001-portefeuilles.js",
+    "migrer:forfaits": "node src/migrations/002-forfaits.js",
     "test": "node --test --test-concurrency=1 \"test/**/*.test.js\""
   },
   "keywords": [],

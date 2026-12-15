@@ -24,7 +24,11 @@ async function http(path, options = {}) {
   if (res.status === 401 && token) { logout(); throw new Error("Session expirée"); }
   if (!res.ok) {
     const b = await res.json().catch(() => ({}));
-    throw new Error(b.error || `Erreur ${res.status}`);
+    // -------------------------------------------------- mission 3 on garde le détail des valeurs refusées
+    const err = new Error(b.error || `Erreur ${res.status}`);
+    err.champs = b.champs || [];
+    throw err;
+    // ---------------------------------------------------- mission 3
   }
   return res.json();
 }

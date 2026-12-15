@@ -83,3 +83,43 @@ Il n'y a pas de reprise pour cette mission : avant, aucune ouverture n'était no
 Le lien vers le reçu reste valable 5 minutes. Je note la demande d'ouverture, mais si quelqu'un réutilise le même lien pendant ces 5 minutes, ce n'est pas noté une deuxième fois. Pour aller plus loin, il faudrait que l'API envoie elle-même l'image au lieu de donner un lien.
 
 Le blocage vaut pour l'application. Une personne qui a accès directement à Atlas pourrait encore supprimer des lignes. Il faudrait créer pour l'API un utilisateur de base qui a seulement le droit d'ajouter et de lire dans `consultations`.
+
+## Mission 3 : des quantités forfaitaires crédibles
+
+### D'où venaient les incohérences
+
+L'API acceptait le même type de frais plusieurs fois dans une fiche, par exemple 2 nuitées puis 5 nuitées. La page de la fiche affichait seulement la dernière valeur, alors que le total de la liste additionnait les deux. C'est ce qui donnait un total différent des quantités visibles. L'API vérifiait aussi seulement que la quantité était positive, donc 2,5 nuitées ou 400 repas dans le mois passaient.
+
+### Règles retenues
+
+- un seul type de frais par fiche ;
+- des quantités entières et positives ;
+- nuitées, repas et forfaits étape : pas plus que le nombre de jours du mois de la fiche (30 en novembre, 28 en février 2026) ;
+- kilomètres : 5 000 km par mois au maximum. Le chiffre est dans `config/bareme.js` pour pouvoir le changer facilement.
+
+### Choix de conception
+
+Les règles sont écrites une seule fois, dans `src/validators/forfait.js`, et utilisées à deux endroits :
+
+- dans la route `PUT /fiches/:id/forfait`, qui refuse tout l'envoi et renvoie la liste des quantités refusées avec la raison ;
+- dans le modèle `Fiche`, qui les vérifie à chaque enregistrement. Une fiche créée par un script ou un autre code est donc aussi contrôlée. Le modèle refuse aussi les mises à jour directes (`updateOne`…) sur les frais forfaitisés, parce qu'elles passeraient à côté du contrôle.
+
+C'est ce qui répond à « quel que soit le moyen utilisé pour les envoyer » : le front, Postman ou un script sont tous bloqués pareil. Le front n'est pas une protection, il affiche seulement le message.
+
+Le message dit quelle case est refusée et pourquoi, par exemple « Nuitées : 2,5 n'est pas un nombre entier ». Le formulaire l'affiche sous la case concernée.
+
+Conséquence : une ancienne fiche incohérente ne peut plus être clôturée ni validée tant qu'on ne l'a pas corrigée.
+
+### Script de reprise
+
+`npm --prefix backend run migrer:forfaits` (avec `-- --dry-run` pour simuler).
+
+Il corrige seul uniquement les doublons identiques (même type, même quantité), parce que les retirer ne change pas le sens de la fiche. Le reste (2,5 nuitées, doublon avec deux valeurs différentes, dépassement) est seulement listé : on ne peut pas deviner la bonne valeur, c'est à la comptable de voir avec le visiteur. On peut le relancer, il ne refait pas les corrections déjà faites.
+
+Lancé en simulation sur la base en ligne : 7 fiches, aucune incohérente.
+
+### Ce que je n'ai pas fait
+
+Les prix du barème sont écrits à deux endroits : dans `config/bareme.js` (pour le total de la fiche) et dans la collection `typesFrais` (pour les statistiques). Aujourd'hui ils sont identiques, mais si l'un change sans l'autre, les chiffres ne correspondront plus. Il faudrait que le total lise aussi `typesFrais`. Je ne l'ai pas fait car les prix actuels sont bons et ce n'était pas la cause des incohérences relevées.
+
+Je n'ai pas fait de contrôle entre les types de frais, par exemple plus de nuitées que de jours d'étape. Ce serait une règle métier à faire valider par le contrôle de gestion avant de l'imposer.

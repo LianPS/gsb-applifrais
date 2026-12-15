@@ -6,6 +6,9 @@ const AppError = require("../utils/AppError");
 // -------------------------------------------------- mission 1 import des règles d'accès
 const { filtreFiches, ficheAccessible } = require("../services/portefeuille");
 // ---------------------------------------------------- mission 1
+// -------------------------------------------------- mission 3 règles de cohérence des quantités
+const { verifierForfait } = require("../validators/forfait");
+// ---------------------------------------------------- mission 3
 
 function assertId(id) {
   if (!mongoose.isValidObjectId(id)) throw new AppError("Identifiant invalide", 400);
@@ -42,13 +45,19 @@ exports.majForfait = asyncHandler(async (req, res) => {
   const { lignesForfait } = z.object({
     lignesForfait: z.array(z.object({
       codeType: z.enum(["KM", "EF", "NUI", "REP"]),
-      quantite: z.coerce.number().min(0),
+      // -------------------------------------------------- mission 3 la forme seulement ici, la cohérence est vérifiée plus bas avec le mois de la fiche
+      quantite: z.coerce.number({ error: "la quantité doit être un nombre" }),
+      // ---------------------------------------------------- mission 3
     })),
   }).parse(req.body);
   const fiche = await Fiche.findById(req.params.id);
   if (!fiche) throw new AppError("Fiche introuvable", 404);
   if (String(fiche.visiteur) !== req.user.id) throw new AppError("Accès refusé", 403);
   if (fiche.etat !== "CR") throw new AppError("Fiche non modifiable", 409);
+  // -------------------------------------------------- mission 3 on refuse tout l'envoi en listant chaque quantité refusée
+  const erreurs = verifierForfait(lignesForfait, fiche.mois);
+  if (erreurs.length) throw new AppError("Quantités refusées", 400, erreurs);
+  // ---------------------------------------------------- mission 3
   fiche.lignesForfait = lignesForfait;
   await fiche.save();
   await fiche.populate("visiteur", "nom prenom");

@@ -46,3 +46,25 @@ Lancé le 15/12/2026 : 10 tests réussis sur 10. Sur l'ancien code : 2 sur 10.
 | T2.8 | Supprimer ou modifier une trace par le code (deleteOne, deleteMany, updateOne, save…) | refus | erreur, trace inchangée | erreur « interdites », inchangée | aucune trace | OK |
 | T2.9 | La trace ne peut pas être écrite (panne simulée) | refus | erreur 500, pas de lien | 500, pas de lien | lien donné quand même | OK |
 | T2.10 | Ouvrir un reçu qui n'est pas sur la fiche | refus | 404, pas de trace | 404, rien | 404 | OK |
+
+## Mission 3 : des quantités forfaitaires crédibles
+
+Lancé le 15/12/2026 : 13 tests réussis sur 13. Sur l'ancien code : 4 sur 13 (T3.11 et T3.13 passent aussi avant, car ce sont un test de non-régression et le script, qui est nouveau).
+
+| ID | Cas testé | Type | Attendu | Obtenu | Avant | Résultat |
+|---|---|---|---|---|---|---|
+| T3.1 | 120 km, 2 étapes, 2 nuitées, 3 repas en novembre | normal | 200, total 529,40 € | 200, 529,40 € | pareil | OK |
+| T3.2 | 2,5 nuitées | refus | 400, « Nuitées : 2,5 n'est pas un nombre entier » | ce message | accepté | OK |
+| T3.3 | 31 repas en novembre | refus | 400, « Repas : 31 dépasse les 30 jours de novembre 2026 » | ce message | accepté | OK |
+| T3.4 | 28 puis 29 nuitées en février 2026 | limite | 28 accepté, 29 refusé | 28 OK, 29 refusé | 29 accepté | OK |
+| T3.5 | 5000 puis 5001 km | limite | 5000 accepté, 5001 refusé | 5000 OK, 5001 refusé | 5001 accepté | OK |
+| T3.6 | Nuitées envoyées deux fois (2 et 5) | refus | 400, « saisi plusieurs fois » | ce message | accepté (total faux) | OK |
+| T3.7 | Quantité -1, puis « abc » | refus | 400 | 400 | 400 | OK |
+| T3.8 | 6000 km, 1,5 étape, 40 repas en même temps | refus | 3 erreurs, une par case (KM, EF, REP) | 3 erreurs | accepté | OK |
+| T3.9 | Envoi refusé après un envoi correct | refus | la fiche garde 1 nuitée | 1 nuitée | 2,5 enregistré | OK |
+| T3.10 | Créer ou modifier une fiche sans passer par la route | refus | création et updateOne refusés | refusés | acceptés | OK |
+| T3.11 | Total de la liste comparé aux quantités de la fiche | non-régression | identiques | identiques | identiques | OK |
+| T3.12 | Clôturer une ancienne fiche avec 2,5 nuitées | refus | 400 avec la raison | 400, « 2,5 n'est pas un nombre entier » | clôturée | OK |
+| T3.13 | Script de reprise sur des fiches anciennes | normal | la simulation n'écrit rien, doublon identique retiré, 2,5 listé sans être modifié, 2e passage sans correction | conforme | pas de script | OK |
+
+Script lancé en simulation sur la base en ligne : 7 fiches lues, 0 à corriger, 0 à vérifier.
