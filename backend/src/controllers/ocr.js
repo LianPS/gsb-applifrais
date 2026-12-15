@@ -4,6 +4,9 @@ const Fiche = require("../models/fiche");
 const { televerser, lienTemporaire } = require("../services/stockage");
 const asyncHandler = require("../utils/asyncHandler");
 const AppError = require("../utils/AppError");
+// -------------------------------------------------- mission 1 import des règles d'accès
+const { ficheAccessible } = require("../services/portefeuille");
+// ---------------------------------------------------- mission 1
 
 // le plus gros « xx,xx » du ticket = souvent le total
 function extraireMontant(t) {
@@ -40,11 +43,9 @@ exports.analyser = asyncHandler(async (req, res) => {
 
 // GET /fiches/:id/justificatif?cle=... → { url } (lien signé 5 min)
 exports.justificatif = asyncHandler(async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id)) throw new AppError("Identifiant invalide", 400);
-  const fiche = await Fiche.findById(req.params.id);
-  if (!fiche) throw new AppError("Fiche introuvable", 404);
-  const aLeDroit = String(fiche.visiteur) === req.user.id || req.user.role === "comptable";
-  if (!aLeDroit) throw new AppError("Accès refusé", 403);
+  // -------------------------------------------------- mission 1 reçu visible seulement par le propriétaire ou la comptable référente
+  const fiche = await ficheAccessible(req.params.id, req.user);
+  // ---------------------------------------------------- mission 1
   if (!fiche.lignesHorsForfait.some((l) => l.justificatif === req.query.cle))
     throw new AppError("Justificatif introuvable", 404);
   res.json({ url: await lienTemporaire(req.query.cle) });

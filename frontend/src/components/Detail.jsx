@@ -71,7 +71,11 @@ export default function Detail() {
   return (
     <div>
       <h1>Fiche {fiche.mois} — {fiche.visiteur?.prenom} {fiche.visiteur?.nom}</h1>
-      <p>État : <b>{fiche.etat}</b> · Total : <b>{fiche.total?.toFixed(2)} €</b></p>
+      <p>État : <b>{fiche.etat}</b> · Total : <b>{fiche.total?.toFixed(2)} €</b>
+        {/* -------------------------------------------------- mission 1 comptable référente */}
+        {fiche.visiteur?.comptable && <> · Suivie par : {fiche.visiteur.comptable.prenom} {fiche.visiteur.comptable.nom}</>}
+        {/* ---------------------------------------------------- mission 1 */}
+      </p>
       {erreur && <p className="erreur">{erreur}</p>}
 
       <h2>Frais forfaitisés</h2>

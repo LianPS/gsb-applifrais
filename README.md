@@ -6,7 +6,7 @@ React (Vite) · API Express · MongoDB Atlas · stockage compatible S3 · OCR te
 
 - Appli en ligne : https://gsb-applifrais-y8b6.netlify.app
 - API en ligne : https://gsb-applifrais-api.onrender.com/api/health
-- Comptes de test (mot de passe `gsb123`) : `bunisset@gsb.fr`, `cottet@gsb.fr`, `tusseau@gsb.fr` (visiteurs) · `lacombe@gsb.fr` (comptable)
+- Comptes de test (mot de passe `gsb123`) : `lacombe@gsb.fr`, `morel@gsb.fr`, `garnier@gsb.fr` (comptables) · `bunisset@gsb.fr` → Lacombe, `cottet@gsb.fr` → Morel, `tusseau@gsb.fr` → Garnier (visiteurs)
 
 ## Architecture
 

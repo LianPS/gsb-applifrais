@@ -24,7 +24,9 @@ export default function Liste() {
 
   return (
     <div>
-      <h1>{role === "comptable" ? "Toutes les fiches" : "Mes fiches"}</h1>
+      {/* -------------------------------------------------- mission 1 titre */}
+      <h1>{role === "comptable" ? "Fiches de mon portefeuille" : "Mes fiches"}</h1>
+      {/* ---------------------------------------------------- mission 1 */}
       {erreur && <div className="erreur">{erreur}</div>}
       {role === "visiteur" && (
         <form onSubmit={creer}>

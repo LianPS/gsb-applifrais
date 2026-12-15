@@ -33,6 +33,9 @@ async function http(path, options = {}) {
 export const AuthAPI = {
   login: (email, password) =>
     http("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
+  // -------------------------------------------------- mission 1 profil + comptable référente
+  moi: () => http("/auth/me"),
+  // ---------------------------------------------------- mission 1
 };
 
 export const FichesAPI = {
