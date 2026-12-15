@@ -13,6 +13,9 @@ export default function Detail() {
   const [info, setInfo] = useState(null);
   const [forfait, setForfait] = useState({ KM: 0, EF: 0, NUI: 0, REP: 0 });
   const [ligne, setLigne] = useState(LIGNE_VIDE);
+  // -------------------------------------------------- mission 3 message d'erreur par type de frais, ex. { NUI: "Nuitées : 2,5 n'est pas un nombre entier" }
+  const [refus, setRefus] = useState({});
+  // ---------------------------------------------------- mission 3
   const role = getVisiteur()?.role;
   // -------------------------------------------------- mission 2 journal des ouvertures
   const [traces, setTraces] = useState([]);
@@ -37,11 +40,26 @@ export default function Detail() {
     catch (err) { setErreur(err.message); return false; }
   }
 
-  function enregistrerForfait(e) {
+  // -------------------------------------------------- mission 3 on affiche chaque refus à côté de sa case
+  async function enregistrerForfait(e) {
     e.preventDefault();
+    setErreur(null);
+    setRefus({});
     const lignes = Object.entries(forfait).map(([codeType, quantite]) => ({ codeType, quantite: Number(quantite) }));
-    action(() => FichesAPI.majForfait(id, lignes));
+    try {
+      afficher(await FichesAPI.majForfait(id, lignes));
+      setInfo("Frais forfaitisés enregistrés.");
+    } catch (err) {
+      const parCase = {};
+      (err.champs || []).forEach((c) => {
+        const code = String(c.champ).split(".").pop(); // "NUI" ou "lignesForfait.0.quantite"
+        parCase[code in CODES ? code : "_"] = c.message;
+      });
+      setRefus(parCase);
+      setErreur(err.message);
+    }
   }
+  // ---------------------------------------------------- mission 3
 
   async function ajouter(e) {
     e.preventDefault();
@@ -85,11 +103,15 @@ export default function Detail() {
       {erreur && <p className="erreur">{erreur}</p>}
 
       <h2>Frais forfaitisés</h2>
-      <form onSubmit={enregistrerForfait}>
+      {/* mission 3 : noValidate → c'est l'API qui contrôle et donne le message précis */}
+      <form onSubmit={enregistrerForfait} noValidate>
         {Object.keys(CODES).map((code) => (
           <label key={code}>{CODES[code]}
-            <input type="number" min="0" disabled={!modifiable} value={forfait[code]}
+            <input type="number" min="0" step="1" disabled={!modifiable} value={forfait[code]}
               onChange={(e) => setForfait({ ...forfait, [code]: e.target.value })} />
+            {/* -------------------------------------------------- mission 3 raison du refus sous la case */}
+            {refus[code] && <span className="erreur">{refus[code]}</span>}
+            {/* ---------------------------------------------------- mission 3 */}
           </label>
         ))}
         {modifiable && <button>Enregistrer</button>}

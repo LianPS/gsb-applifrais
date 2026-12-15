@@ -1,5 +1,8 @@
 const mongoose = require("mongoose");
 const bareme = require("../config/bareme");
+// -------------------------------------------------- mission 3 règles de cohérence partagées avec la route
+const { verifierForfait } = require("../validators/forfait");
+// ---------------------------------------------------- mission 3
 
 const ligneForfaitSchema = new mongoose.Schema({
     codeType: { type: String, enum: ["KM", "EF", "NUI", "REP"], required: true },
@@ -34,6 +37,22 @@ const ficheSchema = new mongoose.Schema({
 
 ficheSchema.index({ visiteur: 1, mois: 1 }, { unique: true });
 ficheSchema.index({ etat: 1 });
+
+// -------------------------------------------------- mission 3 cohérence des frais forfaitisés au niveau du modèle
+// vérifié à chaque enregistrement (create / save), même si la donnée ne vient pas de la route
+ficheSchema.pre("validate", function () {
+    if (!this.mois) return; // le champ mois a déjà sa propre règle
+    verifierForfait(this.lignesForfait || [], this.mois)
+        .forEach((e, i) => this.invalidate(`lignesForfait.${i}`, e.message)); // une entrée par erreur
+});
+
+// une mise à jour directe (updateOne, findOneAndUpdate…) contournerait la vérification : on la refuse
+ficheSchema.pre(["updateOne", "updateMany", "findOneAndUpdate", "replaceOne", "findOneAndReplace"], function () {
+    const maj = JSON.stringify(this.getUpdate() || {});
+    if (maj.includes("lignesForfait"))
+        throw new Error("Les frais forfaitisés se modifient uniquement par enregistrement de la fiche (save), pour être vérifiés");
+});
+// ---------------------------------------------------- mission 3
 ficheSchema.virtual("total").get(function () {
 
     const forfait = (this.lignesForfait || []).reduce(
