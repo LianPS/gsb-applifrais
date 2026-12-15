@@ -14,6 +14,10 @@ export default function Detail() {
   const [forfait, setForfait] = useState({ KM: 0, EF: 0, NUI: 0, REP: 0 });
   const [ligne, setLigne] = useState(LIGNE_VIDE);
   const role = getVisiteur()?.role;
+  // -------------------------------------------------- mission 2 journal des ouvertures
+  const [traces, setTraces] = useState([]);
+  const chargerTraces = () => FichesAPI.consultations(id).then(setTraces).catch(() => {});
+  // ---------------------------------------------------- mission 2
 
   function afficher(f) {
     setFiche(f);
@@ -24,6 +28,7 @@ export default function Detail() {
 
   useEffect(() => {
     FichesAPI.lire(id).then(afficher).catch((e) => setErreur(e.message));
+    FichesAPI.consultations(id).then(setTraces).catch(() => {}); // mission 2
   }, [id]);
 
   async function action(promesse) {
@@ -60,6 +65,7 @@ export default function Detail() {
     try {
       const { url } = await FichesAPI.justificatif(id, cle);
       window.open(url, "_blank");
+      chargerTraces(); // mission 2 : la nouvelle ouverture apparaît tout de suite
     } catch (err) { setErreur(err.message); }
   }
 
@@ -111,6 +117,20 @@ export default function Detail() {
           </form>
         </>
       )}
+
+      {/* -------------------------------------------------- mission 2 qui a ouvert les reçus */}
+      <h2>Qui a ouvert les reçus</h2>
+      {traces.length === 0 ? <p>Aucun reçu ouvert pour l'instant.</p> : (
+        <ul>
+          {traces.map((t) => (
+            <li key={t._id}>
+              {new Date(t.date).toLocaleString()} — {t.par?.prenom} {t.par?.nom} ({t.role}) —{" "}
+              {fiche.lignesHorsForfait.find((l) => l.justificatif === t.cle)?.libelle || "reçu"}
+            </li>
+          ))}
+        </ul>
+      )}
+      {/* ---------------------------------------------------- mission 2 */}
 
       {modifiable && <button onClick={() => action(() => FichesAPI.cloturer(fiche._id))}>Clôturer la fiche</button>}
       {fiche.etat === "CL" && role === "comptable" &&

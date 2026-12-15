@@ -7,6 +7,9 @@ const AppError = require("../utils/AppError");
 // -------------------------------------------------- mission 1 import des règles d'accès
 const { ficheAccessible } = require("../services/portefeuille");
 // ---------------------------------------------------- mission 1
+// -------------------------------------------------- mission 2 journal des ouvertures
+const Consultation = require("../models/consultation");
+// ---------------------------------------------------- mission 2
 
 // le plus gros « xx,xx » du ticket = souvent le total
 function extraireMontant(t) {
@@ -48,5 +51,22 @@ exports.justificatif = asyncHandler(async (req, res) => {
   // ---------------------------------------------------- mission 1
   if (!fiche.lignesHorsForfait.some((l) => l.justificatif === req.query.cle))
     throw new AppError("Justificatif introuvable", 404);
+  // -------------------------------------------------- mission 2 trace AVANT de donner le lien : si l'écriture échoue, pas de lien
+  await Consultation.create({
+    fiche: fiche._id, visiteur: fiche.visiteur._id, cle: req.query.cle,
+    par: req.user.id, role: req.user.role,
+  });
+  // ---------------------------------------------------- mission 2
   res.json({ url: await lienTemporaire(req.query.cle) });
 });
+
+// -------------------------------------------------- mission 2 lire le journal d'une fiche
+// GET /fiches/:id/consultations → qui a ouvert les reçus de la fiche, et quand
+// visible par le visiteur propriétaire et sa comptable (règle de la mission 1)
+exports.consultations = asyncHandler(async (req, res) => {
+  const fiche = await ficheAccessible(req.params.id, req.user);
+  const traces = await Consultation.find({ fiche: fiche._id })
+    .sort({ date: -1 }).populate("par", "nom prenom").lean();
+  res.json(traces);
+});
+// ---------------------------------------------------- mission 2

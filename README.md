@@ -64,7 +64,8 @@ Prérequis : Node.js 22, Docker Desktop (pour le stockage S3 local), un cluster 
 | PUT | /fiches/:id/forfait | visiteur propriétaire, fiche CR | quantités forfaitisées |
 | POST | /fiches/:id/lignes | visiteur propriétaire, fiche CR | ajoute un frais hors forfait |
 | POST | /fiches/:id/analyse | visiteur propriétaire, fiche CR | stocke la photo du reçu + propose montant/date (OCR) |
-| GET | /fiches/:id/justificatif?cle= | propriétaire ou comptable | lien signé (5 min) vers le reçu |
+| GET | /fiches/:id/justificatif?cle= | propriétaire ou comptable référente | lien signé (5 min) vers le reçu, ouverture tracée |
+| GET | /fiches/:id/consultations | propriétaire ou comptable référente | qui a ouvert les reçus de la fiche, et quand |
 | PUT | /fiches/:id/cloturer | visiteur propriétaire | CR → CL |
 | PUT | /fiches/:id/valider | comptable | CL → VA |
 | GET | /stats/par-type | comptable | total par type de frais (agrégation) |

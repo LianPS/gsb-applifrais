@@ -56,4 +56,7 @@ export const FichesAPI = {
     return http(`/fiches/${id}/analyse`, { method: "POST", body: fd });
   },
   justificatif: (id, cle) => http(`/fiches/${id}/justificatif?cle=${encodeURIComponent(cle)}`),
+  // -------------------------------------------------- mission 2 journal des ouvertures de reçus
+  consultations: (id) => http(`/fiches/${id}/consultations`),
+  // ---------------------------------------------------- mission 2
 };
