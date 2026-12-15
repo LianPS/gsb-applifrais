@@ -3,26 +3,27 @@ const { z } = require("zod");
 const Fiche = require("../models/fiche");
 const asyncHandler = require("../utils/asyncHandler");
 const AppError = require("../utils/AppError");
+// -------------------------------------------------- mission 1 import des règles d'accès
+const { filtreFiches, ficheAccessible } = require("../services/portefeuille");
+// ---------------------------------------------------- mission 1
 
 function assertId(id) {
   if (!mongoose.isValidObjectId(id)) throw new AppError("Identifiant invalide", 400);
 }
 
-// GET /fiches — visiteur : SES fiches ; comptable : toutes
+// GET /fiches — visiteur : SES fiches ; comptable : celles de SON portefeuille
 exports.lister = asyncHandler(async (req, res) => {
-  const filtre = req.user.role === "comptable" ? {} : { visiteur: req.user.id };
-  const fiches = await Fiche.find(filtre).populate("visiteur", "nom prenom").sort({ mois: -1 });
+  // -------------------------------------------------- mission 1 filtre selon le portefeuille
+  const fiches = await Fiche.find(await filtreFiches(req.user)).populate("visiteur", "nom prenom").sort({ mois: -1 });
+  // ---------------------------------------------------- mission 1
   res.json(fiches);
 });
 
-// GET /fiches/:id — anti-IDOR
+// GET /fiches/:id — anti-IDOR : propriétaire ou comptable référent
 exports.lire = asyncHandler(async (req, res) => {
-  assertId(req.params.id);
-  const fiche = await Fiche.findById(req.params.id).populate("visiteur", "nom prenom");
-  if (!fiche) throw new AppError("Fiche introuvable", 404);
-  if (req.user.role !== "comptable" && String(fiche.visiteur._id) !== req.user.id)
-    throw new AppError("Accès refusé", 403);
-  res.json(fiche);
+  // -------------------------------------------------- mission 1 propriétaire ou comptable référent
+  res.json(await ficheAccessible(req.params.id, req.user));
+  // ---------------------------------------------------- mission 1
 });
 
 // POST /fiches — le visiteur crée SA fiche du mois
@@ -87,15 +88,14 @@ exports.cloturer = asyncHandler(async (req, res) => {
   res.json(fiche);
 });
 
-// PUT /fiches/:id/valider — CL → VA, par le comptable (pas de contrôle de propriété)
+// PUT /fiches/:id/valider — CL → VA, par le comptable référent du visiteur
 exports.valider = asyncHandler(async (req, res) => {
-  assertId(req.params.id);
-  const fiche = await Fiche.findById(req.params.id);
-  if (!fiche) throw new AppError("Fiche introuvable", 404);
+  // -------------------------------------------------- mission 1 seule la comptable référente peut valider
+  const fiche = await ficheAccessible(req.params.id, req.user);
+  // ---------------------------------------------------- mission 1
   if (fiche.etat !== "CL") throw new AppError("Seule une fiche clôturée peut être validée", 409);
   fiche.etat = "VA";
   fiche.historiqueEtats.push({ etat: "VA", par: req.user.id });
   await fiche.save();
-  await fiche.populate("visiteur", "nom prenom");
   res.json(fiche);
 });

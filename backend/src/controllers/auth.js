@@ -18,4 +18,12 @@ exports.login = async (req, res) => {
   res.json({ token, visiteur: { id: v._id, nom: v.nom, prenom: v.prenom, role: v.role } });
 };
 
-exports.moi = async (req, res) => res.json(req.user);
+// -------------------------------------------------- mission 1 le visiteur voit qui suit son dossier
+// GET /auth/me — profil à jour, avec la comptable référente
+exports.moi = async (req, res) => {
+  const v = await Visiteur.findById(req.user.id).select("nom prenom email role comptable")
+    .populate("comptable", "nom prenom email");
+  if (!v) throw new AppError("Compte introuvable", 401);
+  res.json(v);
+};
+// ---------------------------------------------------- mission 1

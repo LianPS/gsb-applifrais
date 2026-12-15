@@ -18,12 +18,18 @@ const Fiche = require("./models/fiche");
   ]);
 
   const hash = await bcrypt.hash("gsb123", 12);
-  await Visiteur.insertMany([
-    { nom: "Bunisset", prenom: "Denis", email: "bunisset@gsb.fr", motDePasseHash: hash },
-    { nom: "Cottet", prenom: "Sylvain", email: "cottet@gsb.fr", motDePasseHash: hash },
-    { nom: "Tusseau", prenom: "Louis", email: "tusseau@gsb.fr", motDePasseHash: hash },
+  // -------------------------------------------------- mission 1 3 comptables, chaque visiteur rattaché à une
+  const [lacombe, morel, garnier] = await Visiteur.insertMany([
     { nom: "Lacombe", prenom: "Sylvie", email: "lacombe@gsb.fr", motDePasseHash: hash, role: "comptable" },
+    { nom: "Morel", prenom: "Claire", email: "morel@gsb.fr", motDePasseHash: hash, role: "comptable" },
+    { nom: "Garnier", prenom: "Julien", email: "garnier@gsb.fr", motDePasseHash: hash, role: "comptable" },
   ]);
+  await Visiteur.create([
+    { nom: "Bunisset", prenom: "Denis", email: "bunisset@gsb.fr", motDePasseHash: hash, comptable: lacombe._id },
+    { nom: "Cottet", prenom: "Sylvain", email: "cottet@gsb.fr", motDePasseHash: hash, comptable: morel._id },
+    { nom: "Tusseau", prenom: "Louis", email: "tusseau@gsb.fr", motDePasseHash: hash, comptable: garnier._id },
+  ]);
+  // ---------------------------------------------------- mission 1
 
   console.log("Jeu de test inséré");
   await mongoose.disconnect();
