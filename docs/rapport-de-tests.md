@@ -29,3 +29,20 @@ Lancé le 15/12/2026 : 15 tests réussis sur 15. Sur l'ancien code : 7 sur 15.
 | T1.13 | Cottet passe de Morel à Lacombe | normal | Lacombe voit l'ancienne fiche, Morel reçoit 403 | Lacombe 200, Morel 403 | les deux la voyaient | OK |
 | T1.14 | Script de reprise sur des visiteurs sans comptable | normal | la simulation n'écrit rien, 4 visiteurs rattachés (2/1/1), un 2e passage ne change rien | conforme | pas de script | OK |
 | T1.15 | Script de reprise après suppression d'une comptable | normal | seul Tusseau est rattaché à nouveau | seul Tusseau | pas de script | OK |
+
+## Mission 2 : savoir qui a ouvert un reçu
+
+Lancé le 15/12/2026 : 10 tests réussis sur 10. Sur l'ancien code : 2 sur 10.
+
+| ID | Cas testé | Type | Attendu | Obtenu | Avant | Résultat |
+|---|---|---|---|---|---|---|
+| T2.1 | Morel ouvre le reçu de Cottet | normal | une trace : qui, rôle, reçu, date | 1 trace complète | aucune trace | OK |
+| T2.2 | Cottet consulte le journal de sa fiche | normal | 2 ouvertures (Morel et Cottet) avec la date | 2 lignes, noms et dates | route inexistante | OK |
+| T2.3 | Morel consulte le journal de la fiche | normal | 200, la liste | 200, 1 ligne | route inexistante | OK |
+| T2.4 | Lacombe tente d'ouvrir le reçu de Cottet | refus | 403, pas de lien, pas de trace | 403, rien | 403 (mission 1) | OK |
+| T2.5 | Bunisset lit le journal de Cottet | refus | 403 | 403 | route inexistante (404) | OK |
+| T2.6 | Lacombe lit le journal de Cottet | refus | 403 | 403 | route inexistante (404) | OK |
+| T2.7 | Appeler DELETE ou PUT sur le journal | refus | 404, la trace est toujours là | 404, trace présente | aucune trace | OK |
+| T2.8 | Supprimer ou modifier une trace par le code (deleteOne, deleteMany, updateOne, save…) | refus | erreur, trace inchangée | erreur « interdites », inchangée | aucune trace | OK |
+| T2.9 | La trace ne peut pas être écrite (panne simulée) | refus | erreur 500, pas de lien | 500, pas de lien | lien donné quand même | OK |
+| T2.10 | Ouvrir un reçu qui n'est pas sur la fiche | refus | 404, pas de trace | 404, rien | 404 | OK |
